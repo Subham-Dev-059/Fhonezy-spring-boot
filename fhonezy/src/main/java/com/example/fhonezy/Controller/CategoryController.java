@@ -35,6 +35,7 @@ public class CategoryController {
     }
 
     @PostMapping("/")
+
     public ResponseEntity<ApiResponse<CategoryResponseDto>> createCategory(@RequestBody CategoryRequestDto categoriesDto){
         return new ResponseEntity<>(new ApiResponse<>(categoryService.createCategories(categoriesDto)), HttpStatus.CREATED);
     }
