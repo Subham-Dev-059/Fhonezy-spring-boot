@@ -1,0 +1,28 @@
+package com.example.fhonezy.Entities.enums;
+
+public enum PermissionEnum {
+    ADMIN_VIEW,
+    ADMIN_CREATE,
+    ADMIN_UPDATE,
+    ADMIN_DELETE,
+
+    MODERATOR_VIEW,
+    MODERATOR_CREATE,
+    MODERATOR_UPDATE,
+    MODERATOR_DELETE,
+
+    STORE_OWNER_VIEW,
+    STORE_OWNER_CREATE,
+    STORE_OWNER_UPDATE,
+    STORE_OWNER_DELETE,
+
+    USER_VIEW,
+    USER_CREATE,
+    USER_UPDATE,
+
+    CREATOR_VIEW,
+    CREATOR_CREATE,
+    CREATOR_UPDATE
+
+
+}
