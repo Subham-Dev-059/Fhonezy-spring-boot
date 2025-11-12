@@ -14,6 +14,8 @@ import com.example.fhonezy.Services.StoreDetailsService;
 import com.example.fhonezy.Utils.SlugGenerator;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -29,6 +31,16 @@ public class ProductsServiceImpl implements ProductService {
     private final SubCategoryRepository subCategoryRepository;
     @Override
     public List<ProductResponseDto> getAllProductsByStoreSlug() {
+        List<? extends GrantedAuthority> roles = SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream().toList();
+        boolean isAdminOrModerator = roles.stream()
+//                .map(GrantedAuthority::getAuthority)
+                .map(authority -> authority.getAuthority())
+                .anyMatch(role -> role.equals("ROLE_ADMIN") || role.equals("ROLE_MODERATOR"));
+
+        if (isAdminOrModerator) {
+            List<Products> products = productRepository.findAll();
+            return products.stream().map(products1 -> modelMapper.map(products1, ProductResponseDto.class)).collect(Collectors.toList());
+        }
         StoreDetails storeDetails = storeDetailsService.findByStoreHeader();
         List<Products> products = productRepository.findByStoreDetails(storeDetails);
         return products.stream().map(products1 -> modelMapper.map(products1, ProductResponseDto.class)).collect(Collectors.toList());
@@ -36,6 +48,18 @@ public class ProductsServiceImpl implements ProductService {
 
     @Override
     public ProductResponseDto getProductsByIdAndSlug(Long id) {
+        List<? extends GrantedAuthority> roles = SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream().toList();
+        boolean isAdminOrModerator = roles.stream()
+//                .map(GrantedAuthority::getAuthority)
+                .map(authority -> authority.getAuthority())
+                .anyMatch(role -> role.equals("ROLE_ADMIN") || role.equals("ROLE_MODERATOR"));
+
+        if (isAdminOrModerator) {
+            Products products = productRepository.findById(id).orElseThrow(
+                    ()->new ResourceNotFound("Product Not Found With Id :" + id)
+            );
+            return modelMapper.map(products, ProductResponseDto.class);
+        }
         StoreDetails storeDetails = storeDetailsService.findByStoreHeader();
         Products products = productRepository.findByIdAndStoreDetails(id, storeDetails).orElseThrow(
                 ()->new ResourceNotFound("Product Not Found With Id :" + id)
@@ -45,14 +69,25 @@ public class ProductsServiceImpl implements ProductService {
 
     @Override
     public List<ProductResponseDto> getAllProducts() {
-        List<Products> products = productRepository.findAll();
+        List<? extends GrantedAuthority> roles = SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream().toList();
+        boolean isAdminOrModerator = roles.stream()
+//                .map(GrantedAuthority::getAuthority)
+                .map(authority -> authority.getAuthority())
+                .anyMatch(role -> role.equals("ROLE_ADMIN") || role.equals("ROLE_MODERATOR"));
+
+        if (isAdminOrModerator) {
+            List<Products> products = productRepository.findAll();
+            return products.stream().map(products1 -> modelMapper.map(products1, ProductResponseDto.class)).collect(Collectors.toList());
+        }
+        StoreDetails storeDetails = storeDetailsService.findByStoreHeader();
+        List<Products> products = productRepository.findAllByStoreDetails(storeDetails);
         return products.stream().map(products1 -> modelMapper.map(products1, ProductResponseDto.class)).collect(Collectors.toList());
     }
 
     @Override
     public ProductResponseDto createProducts(ProductRequestDto productRequestDto) {
         StoreDetails storeDetails = storeDetailsService.findByStoreHeader();
-        SubCategories subCategories = subCategoryRepository.findById(productRequestDto.getSubcategoryId()).orElseThrow(
+        SubCategories subCategories = subCategoryRepository.findByIdAndStoreDetails(productRequestDto.getSubcategoryId(), storeDetails).orElseThrow(
                 ()->new ResourceNotFound("Subcategory Not Found")
         );
         Products products = Products.builder()
@@ -90,7 +125,7 @@ public class ProductsServiceImpl implements ProductService {
     @Override
     public ProductResponseDto updateProductById(ProductRequestDto productRequestDto, Long productId) {
         StoreDetails storeDetails = storeDetailsService.findByStoreHeader();
-        Products products = productRepository.findById(productId).orElseThrow(
+        Products products = productRepository.findByIdAndStoreDetails(productId,storeDetails).orElseThrow(
                 ()-> new ResourceNotFound("Product Not Found With Id: "+productId)
         );
         SubCategories subCategories = subCategoryRepository.findById(productRequestDto.getSubcategoryId()).orElseThrow(

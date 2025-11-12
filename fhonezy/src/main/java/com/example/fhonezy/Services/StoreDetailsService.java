@@ -11,4 +11,5 @@ public interface StoreDetailsService {
     StoreDetailsDto findStoreById(Long storeId);
     StoreDetails findByStoreHeader();
     StoreDetails findIfUserAndCurrentStoreMatches();
+    Boolean checkIfStoreIsActive(String slug);
 }

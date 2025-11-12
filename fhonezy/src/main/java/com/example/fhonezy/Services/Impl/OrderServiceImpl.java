@@ -14,6 +14,8 @@ import com.example.fhonezy.Repository.ProductRepository;
 import com.example.fhonezy.Services.OrderService;
 import com.example.fhonezy.Services.StoreDetailsService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -66,7 +68,19 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public List<OrderResponseDto> getOrdersByUserId(Long userId) {
-        return orderRepository.findByUserId(userId).stream()
+        List<? extends GrantedAuthority> roles = SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream().toList();
+        boolean isAdminOrModerator = roles.stream()
+//                .map(GrantedAuthority::getAuthority)
+                .map(authority -> authority.getAuthority())
+                .anyMatch(role -> role.equals("ROLE_ADMIN") || role.equals("ROLE_MODERATOR"));
+
+        if (isAdminOrModerator) {
+            return orderRepository.findByUserId(userId).stream()
+                    .map(this::toOrderResponse)
+                    .collect(Collectors.toList());
+        }
+        StoreDetails storeDetails = storeDetailsService.findByStoreHeader();
+        return orderRepository.findByUserIdAndStore(userId, storeDetails).stream()
                 .map(this::toOrderResponse)
                 .collect(Collectors.toList());
     }

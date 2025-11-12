@@ -122,7 +122,7 @@ public class StoreDetailsImpl implements StoreDetailsService {
     @Override
     public StoreDetails findByStoreHeader() {
         String storeSlug = StoreContextHolder.getSlug();
-        System.out.println("Store SLug"+storeSlug);
+        System.out.println("Store Slug "+storeSlug);
         if(storeSlug == null || storeSlug.isBlank()){
             System.out.println("Inside Store If");
             throw new ResourceNotFound("Store Slug is Missing. Please set store first");
@@ -145,5 +145,10 @@ public class StoreDetailsImpl implements StoreDetailsService {
                 ()->new ResourceNotFound("User and Store do not match. Please pass correct store header.")
         );
         return storeDetails;
+    }
+
+    @Override
+    public Boolean checkIfStoreIsActive(String slug) {
+        return storeDetailsRepository.findByStoreSlug(slug).get().isActive();
     }
 }

@@ -15,8 +15,10 @@ public class GetCommonExceptionMessage {
             message = "You Cannot access this store.....!!";
         } else if (path.startsWith("/api/user")) {
             message = "User access denied";
+        }else if (path.startsWith("/api/orders")) {
+            message = "Oops...!!! Something went wrong, cannot place order";
         } else {
-            message = "You Are Not Authorize To Perform This Operation.....!!";
+            message = "Oops...!!! Something went wrong, Cannot Perform This Operation.....!!";
         }
         return message;
     }
