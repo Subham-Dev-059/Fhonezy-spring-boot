@@ -1,0 +1,56 @@
+# postgres-statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+spec:
+  serviceName: "postgres"
+  replicas: 3
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:15
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              value: postgres
+            - name: POSTGRES_PASSWORD
+              value: password
+            - name: POSTGRES_DB
+              value: mydb
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+            - name: config-volume
+              mountPath: /config
+          command: ["/bin/bash", "-c"]
+          args:
+            - |
+              if [[ $(hostname) == "postgres-0" ]]; then
+                bash /config/primary.sh;
+              else
+                bash /config/replica.sh;
+              fi
+              docker-entrypoint.sh postgres
+      volumes:
+        - name: config-volume
+          configMap:
+            name: postgres-init-scripts
+
+  # 🔥 The volumeClaimTemplates must be here (under main spec) - dynamically creating PV and PVC
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi
